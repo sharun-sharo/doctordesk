@@ -36,9 +36,10 @@ async function seed() {
   const hashedPassword = await bcrypt.hash(ADMIN.password, 12);
   const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email]);
   if (existing.length > 0) {
+    // Keep the current display name. Production already uses this email as Sophia.
     await pool.execute(
-      `UPDATE users SET password = ?, name = ?, role_id = ?, is_active = 1, deleted_at = NULL WHERE id = ?`,
-      [hashedPassword, ADMIN.name, ADMIN.role_id, existing[0].id]
+      `UPDATE users SET password = ?, role_id = ?, is_active = 1, deleted_at = NULL WHERE id = ?`,
+      [hashedPassword, ADMIN.role_id, existing[0].id]
     );
     console.log(`Admin ready (updated): ${email}`);
   } else {

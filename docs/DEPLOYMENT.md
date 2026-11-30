@@ -160,12 +160,12 @@ home/youruser/
 
 ## 6. Post-Deployment Checklist
 
-- [ ] MySQL schema imported and seed run (Super Admin created).
+- [ ] MySQL schema imported and seed run (Admin `admin@doctordesk.com` created).
 - [ ] Backend `.env` set with production DB and JWT secrets.
 - [ ] Backend starts without errors (check PM2 or cPanel Node app logs).
 - [ ] Frontend `VITE_API_URL` points to the live API (including `/api/v1`).
 - [ ] CORS: `FRONTEND_URL` in backend matches the frontend origin.
-- [ ] Login with Super Admin and change default password.
+- [ ] Login as Admin (`admin@doctordesk.com` / `Admin@123`) and change the default password.
 - [ ] HTTPS enabled for frontend and API (via cPanel SSL or proxy).
 
 ---

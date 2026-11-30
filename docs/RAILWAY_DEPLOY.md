@@ -40,22 +40,23 @@ node scripts/runFullSetup.js
 
 Replace the values with the ones from Railway. If Railway uses a different port or database name, set `DB_PORT` and `DB_NAME` accordingly.
 
-3. Optional: seed a super admin (set your own email/password):
+3. Seed the Admin user and that user's demo clinical records (patients, appointments, prescriptions, invoices). Re-running updates the same account and does not insert duplicate users or demo rows:
 
 ```bash
-SEED_SUPER_ADMIN_EMAIL=admin@yourclinic.com \
-SEED_SUPER_ADMIN_PASSWORD=YourSecurePassword \
 node scripts/seed.js
+# or: npm run seed
 ```
 
-**Login fails on production?** Reset the Super Admin password (same `DB_*` env as above):
+Login: `admin@doctordesk.com` / `Admin@123` (role Admin). Change the password after first login.
+
+**Need a Super Admin instead?** That is a separate script (same `DB_*` env as above):
 
 ```bash
 npm run reset-super-admin
 # default: admin@clinic.com / SuperAdmin@123
 ```
 
-4. Optional: add demo data for **admin@doctordesk.com** (patients, appointments, prescriptions, invoices):
+`npm run seed` already loads the demo records. If the admin user exists and those rows are missing, you can load only the clinical records:
 
 ```bash
 # Same DB_* env as above

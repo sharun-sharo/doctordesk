@@ -1,12 +1,18 @@
 /**
- * Seed demo data for admin@doctordesk.com: patients, appointments, prescriptions, invoices.
- * Run after schema and user seed: npm run seed:demo
- * Uses the Admin user (admin@doctordesk.com) as doctor_id so they see all demo data when logging in.
+ * Seed demo clinical records for the Admin user (admin@doctordesk.com):
+ * patients, appointments, prescriptions, and invoices.
+ *
+ * Run after the admin user exists: npm run seed:demo
+ * npm run seed calls this after creating that user.
+ * Re-running does not duplicate rows. If the demo patients or INV-DEMO-* invoices
+ * are already present, the script leaves them in place.
+ * The Admin user is the doctor and creator, so they see this data after login.
+ * This does not create any other users.
  */
 require('dotenv').config();
 const { pool } = require('../config/database');
 
-const ADMIN_EMAIL = process.env.SEED_DEMO_ADMIN_EMAIL || 'admin@doctordesk.com';
+const DEFAULT_ADMIN_EMAIL = 'admin@doctordesk.com';
 
 const DEMO_PATIENTS = [
   { name: 'Demo Patient One', phone: '9876543210', email: 'demo1@example.com', gender: 'male' },
@@ -16,17 +22,52 @@ const DEMO_PATIENTS = [
   { name: 'Sneha Patel', phone: '9876543214', email: 'sneha@example.com', gender: 'female' },
 ];
 
-async function seedDemoData() {
+const DEMO_INVOICE_NUMBERS = ['INV-DEMO-001', 'INV-DEMO-002', 'INV-DEMO-003'];
+
+function isoDate(offsetDays) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+async function demoDataExists(email) {
+  const phones = DEMO_PATIENTS.map((p) => p.phone);
+  const [rows] = await pool.execute(
+    `SELECT
+       (SELECT COUNT(*) FROM invoices WHERE invoice_number IN (${DEMO_INVOICE_NUMBERS.map(() => '?').join(',')}) AND deleted_at IS NULL) AS invoices,
+       (SELECT COUNT(*) FROM patients WHERE phone IN (${phones.map(() => '?').join(',')}) AND deleted_at IS NULL) AS patients`,
+    [...DEMO_INVOICE_NUMBERS, ...phones]
+  );
+  const invoices = Number(rows[0].invoices) || 0;
+  const patients = Number(rows[0].patients) || 0;
+  if (invoices > 0 || patients > 0) {
+    console.log(
+      `Demo data already present (${patients} demo patient(s), ${invoices} demo invoice(s)). Skipping.`
+    );
+    console.log(`Log in as ${email} / Admin@123 to see it.`);
+    return true;
+  }
+  return false;
+}
+
+async function seedDemoData(adminEmail) {
+  const email = String(adminEmail || process.env.SEED_DEMO_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL)
+    .trim()
+    .toLowerCase();
+
   const [adminRows] = await pool.execute(
     'SELECT id FROM users WHERE email = ? AND deleted_at IS NULL LIMIT 1',
-    [ADMIN_EMAIL]
+    [email]
   );
   if (!adminRows.length) {
-    console.error(`Admin user not found: ${ADMIN_EMAIL}. Run "npm run seed" first.`);
-    process.exit(1);
+    throw new Error(`Admin user not found: ${email}. Run "npm run seed" first.`);
   }
   const adminId = adminRows[0].id;
-  console.log(`Using admin id ${adminId} (${ADMIN_EMAIL}) for demo data.\n`);
+
+  if (await demoDataExists(email)) {
+    return { skipped: true, adminId };
+  }
+
+  console.log(`Using admin id ${adminId} (${email}) for demo data.\n`);
 
   const conn = await pool.getConnection();
   try {
@@ -42,9 +83,9 @@ async function seedDemoData() {
     }
     console.log(`Created ${patientIds.length} demo patients.`);
 
-    const today = new Date().toISOString().slice(0, 10);
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const today = isoDate(0);
+    const yesterday = isoDate(-1);
+    const tomorrow = isoDate(1);
 
     const appointments = [
       { date: today, start: '09:00:00', end: '09:30:00', status: 'scheduled', patientIdx: 0 },
@@ -75,12 +116,12 @@ async function seedDemoData() {
     await conn.execute(
       `INSERT INTO prescriptions (patient_id, doctor_id, appointment_id, diagnosis, notes, medicines)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [patientIds[0], adminId, appointmentIds[1], 'Fever', 'Rest advised.', medicinesJson]
+      [patientIds[0], adminId, appointmentIds[0], 'Fever', 'Rest advised.', medicinesJson]
     );
     await conn.execute(
       `INSERT INTO prescriptions (patient_id, doctor_id, appointment_id, diagnosis, notes, medicines)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [patientIds[1], adminId, appointmentIds[2], 'Cold', null, medicinesJson]
+      [patientIds[1], adminId, appointmentIds[1], 'Cold', null, medicinesJson]
     );
     await conn.execute(
       `INSERT INTO prescriptions (patient_id, doctor_id, diagnosis, notes, medicines)
@@ -89,23 +130,20 @@ async function seedDemoData() {
     );
     console.log('Created 3 demo prescriptions.');
 
-    const invoiceNumbers = ['INV-DEMO-001', 'INV-DEMO-002', 'INV-DEMO-003'];
     const invoiceIds = [];
-    const totals = [];
     for (let i = 0; i < 3; i++) {
       const subtotal = [500, 1200, 350][i];
       const tax = Math.round(subtotal * 0.05);
       const total = subtotal + tax;
-      totals.push(total);
       const status = i === 0 ? 'paid' : 'pending';
       const paidAmount = i === 0 ? total : 0;
       const [r] = await conn.execute(
         `INSERT INTO invoices (invoice_number, patient_id, appointment_id, subtotal, tax_percent, tax_amount, discount, total, payment_status, paid_amount, created_by)
          VALUES (?, ?, ?, ?, 5, ?, 0, ?, ?, ?, ?)`,
         [
-          invoiceNumbers[i],
+          DEMO_INVOICE_NUMBERS[i],
           patientIds[i],
-          i === 0 ? appointmentIds[1] : null,
+          i === 0 ? appointmentIds[0] : null,
           subtotal,
           tax,
           total,
@@ -127,17 +165,23 @@ async function seedDemoData() {
 
     await conn.commit();
     console.log('\nDemo data seeded successfully.');
-    console.log(`Log in as ${ADMIN_EMAIL} / Admin@123 to see the data.`);
+    console.log(`Log in as ${email} / Admin@123 to see the data.`);
+    return { skipped: false, adminId, patients: patientIds.length, appointments: appointmentIds.length };
   } catch (err) {
     await conn.rollback();
     throw err;
   } finally {
     conn.release();
-    process.exit(0);
   }
 }
 
-seedDemoData().catch((err) => {
-  console.error('Seed demo failed:', err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  seedDemoData()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error('Seed demo failed:', err.message);
+      process.exit(1);
+    });
+}
+
+module.exports = { seedDemoData };

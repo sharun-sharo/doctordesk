@@ -32,7 +32,7 @@ cd backend
 cp .env.example .env
 # Edit .env: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET
 npm install
-npm run seed    # Creates Admin: admin@doctordesk.com / Admin@123 (safe to re-run)
+npm run seed    # Admin admin@doctordesk.com / Admin@123, plus that user's demo patients, appointments, prescriptions, and invoices (safe to re-run)
 npm run dev     # http://localhost:5000
 ```
 
@@ -119,8 +119,8 @@ DoctorDesk/
 | Command        | Description |
 |----------------|-------------|
 | `npm run migrate` (backend) | Run `database/schema.sql` |
-| `npm run seed` (backend)    | Create the Admin user `admin@doctordesk.com` / `Admin@123` (idempotent; does not add other users) |
-| `npm run seed:demo` (backend) | Add demo data for admin@doctordesk.com (patients, appointments, prescriptions, invoices) |
+| `npm run seed` (backend)    | Create the Admin user `admin@doctordesk.com` / `Admin@123` and that user's demo patients, appointments, prescriptions, and invoices (idempotent; no other users) |
+| `npm run seed:demo` (backend) | Load only the demo clinical records for that admin, if the user already exists |
 | `npm run dev` (backend)    | Start API with nodemon |
 | `npm start` (backend)      | Start API (production) |
 | `npm run dev` (frontend)    | Start Vite dev server |

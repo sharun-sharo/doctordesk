@@ -7,12 +7,14 @@
  * Role: admin (roles.id = 2, from database/schema.sql)
  *
  * Roles and the default clinic_settings row come from the schema. This script does not
- * create other users. Optional clinical sample rows are a separate command: npm run seed:demo.
+ * create other users. It also loads that admin's demo patients, appointments,
+ * prescriptions, and invoices (same records as npm run seed:demo).
  */
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/database');
 const { ROLES } = require('../config/roles');
+const { seedDemoData } = require('./seedDemoData');
 
 const ADMIN = {
   email: 'admin@doctordesk.com',
@@ -46,6 +48,8 @@ async function seed() {
     );
     console.log(`Admin ready (created): ${email}`);
   }
+
+  await seedDemoData(email);
 
   console.log('\nLogin credentials:');
   console.log(`  Admin: ${email} / Admin@123`);

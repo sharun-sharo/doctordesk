@@ -40,7 +40,7 @@ node scripts/runFullSetup.js
 
 Replace the values with the ones from Railway. If Railway uses a different port or database name, set `DB_PORT` and `DB_NAME` accordingly.
 
-3. Seed the Admin user (idempotent; re-running updates the same account and does not insert a duplicate):
+3. Seed the Admin user and that user's demo clinical records (patients, appointments, prescriptions, invoices). Re-running updates the same account and does not insert duplicate users or demo rows:
 
 ```bash
 node scripts/seed.js
@@ -56,7 +56,7 @@ npm run reset-super-admin
 # default: admin@clinic.com / SuperAdmin@123
 ```
 
-4. Optional: add demo data for **admin@doctordesk.com** (patients, appointments, prescriptions, invoices):
+`npm run seed` already loads the demo records. If the admin user exists and those rows are missing, you can load only the clinical records:
 
 ```bash
 # Same DB_* env as above

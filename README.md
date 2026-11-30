@@ -32,7 +32,7 @@ cd backend
 cp .env.example .env
 # Edit .env: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET
 npm install
-npm run seed    # Creates Super Admin: admin@clinic.com / SuperAdmin@123
+npm run seed    # Creates Admin: admin@doctordesk.com / Admin@123 (safe to re-run)
 npm run dev     # http://localhost:5000
 ```
 
@@ -46,7 +46,7 @@ npm install
 npm run dev     # http://localhost:5173
 ```
 
-- Open http://localhost:5173 and log in with **admin@clinic.com** / **SuperAdmin@123** (change password after first login).
+- Open http://localhost:5173 and log in with **admin@doctordesk.com** / **Admin@123** (change password after first login).
 
 ---
 
@@ -119,7 +119,7 @@ DoctorDesk/
 | Command        | Description |
 |----------------|-------------|
 | `npm run migrate` (backend) | Run `database/schema.sql` |
-| `npm run seed` (backend)    | Create Super Admin (overridable via `SEED_SUPER_ADMIN_*` env) |
+| `npm run seed` (backend)    | Create the Admin user `admin@doctordesk.com` / `Admin@123` (idempotent; does not add other users) |
 | `npm run seed:demo` (backend) | Add demo data for admin@doctordesk.com (patients, appointments, prescriptions, invoices) |
 | `npm run dev` (backend)    | Start API with nodemon |
 | `npm start` (backend)      | Start API (production) |

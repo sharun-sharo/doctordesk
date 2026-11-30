@@ -23,7 +23,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@clinic.com\",\n  \"password\": \"SuperAdmin@123\"\n}"
+              "raw": "{\n  \"email\": \"admin@doctordesk.com\",\n  \"password\": \"Admin@123\"\n}"
             },
             "url": "{{baseUrl}}/auth/login"
           }
@@ -46,7 +46,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@clinic.com\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@doctordesk.com\"\n}" },
             "url": "{{baseUrl}}/auth/forgot-password"
           }
         }
